@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SARVODAYA AI — Smart Solar. Precise Water. Better Farming.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #F8F6F0; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-stone-800">
+
+  <!-- Header -->
+  <header class="bg-[#1B4332] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#D99B26] text-[#1B4332] flex items-center justify-center font-black text-xl">☀</div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">SARVODAYA AI</h1>
+          <p class="text-xs text-emerald-200">Smart Solar. Precise Water. Better Farming.</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap gap-2">
+        <button onclick="switchRole('farmer')" id="nav-farmer" class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-[#D99B26] text-[#1B4332]">🌱 Farmer App</button>
+        <button onclick="switchRole('official')" id="nav-official" class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-white/10 text-white hover:bg-white/20">🏛 Government Portal</button>
+        <button onclick="switchRole('public')" id="nav-public" class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-white/10 text-white hover:bg-white/20">🌍 Public Dashboard</button>
+      </nav>
+    </div>
+
+    <!-- 5 Pillars -->
+    <div class="bg-[#2D6A4F] border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-bold text-[#FDE68A]">5 Innovation Pillars:</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/10">1. Solar Intelligence</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/10">2. Smart Irrigation</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/10">3. Solar-to-Root Water Accountability</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/10">4. Water Intelligence Network</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-white/10">5. Predictive Water Management</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Prototype Disclaimer -->
+  <div class="bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 py-2 text-xs text-amber-900">
+      <strong>Prototype Demonstration Mode:</strong> Sensor readings, pump controls, weather figures, and Nagpur-region data are simulated locally (no physical hardware or external AI API connected).
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main id="app-content" class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6"></main>
+
+  <footer class="bg-[#1B4332] text-emerald-100 text-xs py-4 text-center">
+    SARVODAYA AI — Empowering Farmers. Conserving Every Drop. Building a Smarter Water Future.
+  </footer>
+
+  <script>
+    const state = {
+      role: 'farmer',
+      lang: 'en',
+      editingProfile: false,
+      selectedTaluka: 'ALL',
+      farm: {
+        name: 'Ramesh Deshmukh (Demo Farmer)',
+        village: 'Gumgaon',
+        taluka: 'Hingna',
+        district: 'Nagpur',
+        acres: 4.5,
+        soil: 'Black Cotton',
+        crop: 'Nagpur Orange',
+        stage: 'Fruiting',
+        source: 'Farm Pond'
+      },
+      sensors: {
+        moisture: 36,
+        tankPct: 72,
+        storedLiters: 36000,
+        solarKw: 3.4,
+        pumpKw: 1.8,
+        pumpRunning: false,
+        pumpMode: 'AUTO',
+        threshold: 42,
+        pumpedToday: 12400,
+        deliveredToday: 12050
+      },
+      chat: [
+        { sender: 'bot', text: 'Namaskar! Ask me about soil moisture, irrigation timing, solar power, or leak alerts in English, मराठी, or हिंदी.' }
+      ],
+      sharing: [
+        { label: 'Plot #14 (Gumgaon East)', source: 'Community Reservoir', liters: 18000, window: '07:00 AM – 10:00 AM', status: 'Available' },
+        { label: 'Plot #22 (Gumgaon West)', source: 'Farm Pond Surplus', liters: 9500, window: '04:30 PM – 06:30 PM', status: 'Scheduled' }
+      ],
+      areas: [
+        { taluka: 'Hingna', village: 'Gumgaon', farms: 42, acres: 186, demandKL: 1120, usedKL: 840, availKL: 1650, conservedKL: 410, solarPct: 74, risk: 'LOW', action: 'Maintain current drip schedules & pond recharge.' },
+        { taluka: 'Kalmeshwar', village: 'Dhapewada', farms: 35, acres: 148, demandKL: 980, usedKL: 910, availKL: 760, conservedKL: 290, solarPct: 61, risk: 'HIGH', action: 'Prototype Estimate: Rotational sharing & morning pumping advised.' },
+        { taluka: 'Katol', village: 'Kondhali', farms: 58, acres: 270, demandKL: 1680, usedKL: 1320, availKL: 1490, conservedKL: 540, solarPct: 79, risk: 'MODERATE', action: 'Prototype Estimate: Monitor orange orchard demand over next 14 days.' },
+        { taluka: 'Kamptee', village: 'Yerkheda', farms: 29, acres: 115, demandKL: 740, usedKL: 560, availKL: 1180, conservedKL: 265, solarPct: 68, risk: 'LOW', action: 'Stable canal & borewell reserves.' },
+        { taluka: 'Umred', village: 'Bhiwapur Cluster', farms: 31, acres: 142, demandKL: 920, usedKL: 880, availKL: 620, conservedKL: 210, solarPct: 52, risk: 'HIGH', action: 'Prototype Estimate: High seasonal stress; prioritize leak audits.' }
+      ],
+      incidents: [
+        { id: 'INC-201', area: 'Kalmeshwar / Dhapewada', farmCode: 'FARM-NGP-214', pumped: 14200, delivered: 11900, diff: 16.2, status: 'OPEN' },
+        { id: 'INC-202', area: 'Umred / Bhiwapur Cluster', farmCode: 'FARM-NGP-308', pumped: 9800, delivered: 8700, diff: 11.2, status: 'INSPECTING' }
+      ],
+      nmcSites: [
+        { name: 'Ambazari Lakefront Garden', ward: 'Ward 14 – Dharampeth', type: 'Public Garden', used: 28500, saved: 13500 },
+        { name: 'Maharajbagh Botanical Park', ward: 'Ward 19 – Sitabuldi', type: 'Park', used: 26000, saved: 12000 },
+        { name: 'Seminary Hills Green Belt', ward: 'Ward 08 – Mangalwari', type: 'Green Space', used: 21200, saved: 7800 },
+        { name: 'NMC Zone & School Campus', ward: 'Ward 25 – Laxmi Nagar', type: 'Public Institution', used: 10400, saved: 4600 }
+      ]
+    };
+
+    const CROP_BASELINE = { 'Nagpur Orange': 16500, 'Cotton': 14000, 'Soybean': 11000, 'Wheat': 13000, 'Gram (Chana)': 9000 };
+
+    function switchRole(role) {
+      state.role = role;
+      ['farmer', 'official', 'public'].forEach(r => {
+        const btn = document.getElementById('nav-' + r);
+        btn.className = r === role
+          ? 'px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-[#D99B26] text-[#1B4332]'
+          : 'px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-white/10 text-white hover:bg-white/20';
+      });
+      render();
+    }
+
+    function getAdvice() {
+      const f = state.farm, s = state.sensors;
+      const target = f.soil === 'Black Cotton' ? 42 : 48;
+      if (s.moisture >= target) {
+        return { needed: false, liters: 0, window: 'No irrigation needed right now', reason: `Soil moisture (${s.moisture}%) is above the ${target}% target for ${f.soil} soil.` };
+      }
+      const base = (CROP_BASELINE[f.crop] || 13000) * f.acres * 0.55;
+      const liters = Math.min(Math.round(base * 0.7), Math.round(s.storedLiters * 0.85));
+      return {
+        needed: true,
+        liters,
+        window: '06:00 AM – 09:00 AM (Peak solar efficiency & low evaporation)',
+        reason: `Soil moisture (${s.moisture}%) is below ${target}% for ${f.crop} (${f.stage} stage) across ${f.acres} acres.`
+      };
+    }
+
+    function getAccountability() {
+      const p = state.sensors.pumpedToday, d = state.sensors.deliveredToday;
+      const loss = Math.max(0, p - d);
+      const pct = p > 0 ? ((loss / p) * 100).toFixed(1) : '0.0';
+      const isLeak = Number(pct) > 8;
+      return { p, d, loss, pct, isLeak };
+    }
+
+    function simulateTick() {
+      const s = state.sensors;
+      s.moisture = s.pumpRunning ? Math.min(68, s.moisture + 4) : Math.max(22, s.moisture - 2);
+      if (s.pumpMode === 'AUTO') s.pumpRunning = s.moisture < s.threshold && s.tankPct > 15;
+      if (s.pumpRunning) {
+        s.pumpedToday += 600;
+        s.deliveredToday += 580;
+      }
+      render();
+    }
+
+    function simulateLeak() {
+      state.sensors.deliveredToday = Math.round(state.sensors.pumpedToday * 0.82);
+      render();
+    }
+
+    function resetFlow() {
+      state.sensors.deliveredToday = Math.round(state.sensors.pumpedToday * 0.975);
+      render();
+    }
+
+    function togglePumpMode(mode) {
+      state.sensors.pumpMode = mode;
+      render();
+    }
+
+    function togglePumpPower() {
+      if (state.sensors.pumpMode === 'MANUAL') {
+        state.sensors.pumpRunning = !state.sensors.pumpRunning;
+        render();
+      }
+    }
+
+    function updateThreshold(val) {
+      state.sensors.threshold = Number(val);
+      render();
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.farm.name = document.getElementById('f-name').value || state.farm.name;
+      state.farm.village = document.getElementById('f-village').value || state.farm.village;
+      state.farm.acres = Number(document.getElementById('f-acres').value) || 1;
+      state.farm.soil = document.getElementById('f-soil').value;
+      state.farm.crop = document.getElementById('f-crop').value;
+      state.farm.source = document.getElementById('f-source').value;
+      state.editingProfile = false;
+      render();
+    }
+
+    function askAssistant(preset) {
+      const input = document.getElementById('chat-input');
+      const q = (preset || (input ? input.value : '')).trim();
+      if (!q) return;
+      const ql = q.toLowerCase();
+      const respMap = {
+        en: {
+          moist: 'For Black Cotton soil in Nagpur, 42% soil moisture is a healthy trigger threshold so roots stay aerated.',
+          leak: 'Solar-to-Root Water Accountability compares water leaving your pump with water reaching your field. Over 8% loss means check pipes/filters.',
+          solar: 'Your simulated 3.4 kW solar panels generate enough power for the 1.8 kW pump during morning hours.'
+        },
+        mr: {
+          moist: 'नागपूरच्या काळ्या जमिनीत ओलावा ४२% पेक्षा कमी झाल्यास सिंचन सुरू करणे फायदेशीर ठरते.',
+          leak: 'सोलर-टू-रूट वॉटर अकाउंटेबिलिटी पंप व शेतातील पाण्याची तुलना करते. ८% पेक्षा जास्त फरक असल्यास पाईप तपासा.',
+          solar: 'सकाळी सौर पॅनेलपासून पंपासाठी पुरेशी वीज मिळते.'
+        },
+        hi: {
+          moist: 'नागपुर की काली मिट्टी के लिए ४२% नमी आदर्श सीमा है। इससे कम होने पर ड्रिप सिंचाई करें।',
+          leak: 'पंप से निकले पानी और खेत तक पहुँचे पानी में ८% से अधिक अंतर होने पर पाइप रिसाव की जाँच करें।',
+          solar: 'आपका ३.४ kW सौर सिस्टम १.८ kW पंप को आसानी से चला सकता है।'
+        }
+      };
+      let k = 'solar';
+      if (ql.includes('moist') || ql.includes('ओलावा') || ql.includes('नमी')) k = 'moist';
+      else if (ql.includes('leak') || ql.includes('गळती') || ql.includes('रिसाव')) k = 'leak';
+
+      state.chat.push({ sender: 'user', text: q });
+      state.chat.push({ sender: 'bot', text: respMap[state.lang][k] });
+      render();
+    }
+
+    function addCommunityRequest(e) {
+      e.preventDefault();
+      const liters = Number(document.getElementById('req-liters').value) || 5000;
+      const win = document.getElementById('req-window').value || 'Tomorrow 7 AM';
+      state.sharing.unshift({ label: `${state.farm.village} Request (${state.farm.crop})`, source: state.farm.source, liters, window: win, status: 'Requested' });
+      render();
+    }
+
+    function exportCsv(filename, rows) {
+      const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function cycleIncident(idx) {
+      const order = ['OPEN', 'INSPECTING', 'RESOLVED'];
+      const cur = order.indexOf(state.incidents[idx].status);
+      state.incidents[idx].status = order[(cur + 1) % 3];
+      render();
+    }
+
+    function renderFarmer() {
+      const f = state.farm, s = state.sensors;
+      const advice = getAdvice();
+      const acc = getAccountability();
+      const baseline = Math.round((CROP_BASELINE[f.crop] || 13000) * f.acres);
+      const conserved = Math.max(0, baseline - s.deliveredToday);
+
+      return `
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase text-emerald-700">Farmer Dashboard • Demo Profile</div>
+            <h2 class="text-2xl font-bold text-[#1B4332]">${f.name}</h2>
+            <p class="text-sm text-stone-600">${f.village}, ${f.taluka}, ${f.district} • <b>${f.acres} Acres</b> • ${f.crop} (${f.stage}) • ${f.soil} Soil • Source: <b>${f.source}</b></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="simulateTick()" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-sm font-medium cursor-pointer">🔄 Simulate Sensor Update</button>
+            <button onclick="state.editingProfile=!state.editingProfile;render()" class="px-3.5 py-2 rounded-xl bg-[#1B4332] text-white text-sm font-medium cursor-pointer">✏ ${state.editingProfile ? 'Close Profile' : 'Edit Farm Profile'}</button>
+          </div>
+        </div>
+
+        ${state.editingProfile ? `
+        <form onsubmit="saveProfile(event)" class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <input id="f-name" value="${f.name}" class="border rounded-lg px-3 py-2" placeholder="Farmer Name" required />
+          <input id="f-village" value="${f.village}" class="border rounded-lg px-3 py-2" placeholder="Village" required />
+          <input id="f-acres" type="number" step="0.5" value="${f.acres}" class="border rounded-lg px-3 py-2" placeholder="Acres" required />
+          <select id="f-soil" class="border rounded-lg px-3 py-2">
+            ${['Black Cotton','Red Loamy','Sandy Loam','Clay'].map(x => `<option ${f.soil===x?'selected':''}>${x}</option>`).join('')}
+          </select>
+          <select id="f-crop" class="border rounded-lg px-3 py-2">
+            ${['Nagpur Orange','Cotton','Soybean','Wheat','Gram (Chana)'].map(x => `<option ${f.crop===x?'selected':''}>${x}</option>`).join('')}
+          </select>
+          <select id="f-source" class="border rounded-lg px-3 py-2">
+            ${['Farm Pond','Borewell','Open Well','Canal','Community Reservoir'].map(x => `<option ${f.source===x?'selected':''}>${x}</option>`).join('')}
+          </select>
+          <button type="submit" class="md:col-span-3 bg-[#2D6A4F] text-white py-2 rounded-xl font-semibold cursor-pointer">Save Farm Profile</button>
+        </form>` : ''}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><div class="text-xs text-stone-500 uppercase font-semibold">Soil Moisture (Simulated)</div><div class="text-3xl font-bold text-[#1B4332] mt-1">${s.moisture}%</div><div class="w-full bg-stone-200 h-2 rounded-full mt-2"><div class="bg-[#2D6A4F] h-2 rounded-full" style="width:${s.moisture}%"></div></div><div class="text-xs text-stone-500 mt-1">Auto threshold: ${s.threshold}%</div></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><div class="text-xs text-stone-500 uppercase font-semibold">${f.source} Storage</div><div class="text-3xl font-bold text-[#1B4332] mt-1">${s.tankPct}%</div><div class="text-xs text-stone-600 mt-2">${s.storedLiters.toLocaleString()} L available</div></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><div class="text-xs text-stone-500 uppercase font-semibold">Solar Intelligence</div><div class="text-3xl font-bold text-[#1B4332] mt-1">${s.solarKw} kW</div><div class="text-xs text-stone-600 mt-2">Pump: ${s.pumpRunning ? s.pumpKw + ' kW Running' : 'Standby (0 kW)'}</div></div>
+          <div class="bg-white rounded-2xl p-4 border border-stone-200"><div class="text-xs text-stone-500 uppercase font-semibold">Est. Water Conserved</div><div class="text-3xl font-bold text-emerald-700 mt-1">${conserved.toLocaleString()} L</div><div class="text-xs text-stone-500 mt-2">vs flood irrigation baseline (${baseline.toLocaleString()} L)</div></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl p-5 border-2 ${acc.isLeak ? 'bg-red-50 border-red-400' : 'bg-white border-[#D99B26]'} shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-[#D99B26]/20 text-[#8B5E00]">🛡 Solar-to-Root Water Accountability</span>
+              <div class="flex gap-2">
+                <button onclick="simulateLeak()" class="text-xs px-2.5 py-1 rounded-lg border border-red-300 text-red-700 bg-white cursor-pointer">Simulate Leak</button>
+                <button onclick="resetFlow()" class="text-xs px-2.5 py-1 rounded-lg border border-stone-300 text-stone-700 bg-white cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+              <div class="bg-stone-50 p-3 rounded-xl border"><div class="text-xs text-stone-500">Pumped</div><div class="font-bold text-[#1B4332]">${acc.p.toLocaleString()} L</div></div>
+              <div class="bg-stone-50 p-3 rounded-xl border"><div class="text-xs text-stone-500">Delivered</div><div class="font-bold text-[#2D6A4F]">${acc.d.toLocaleString()} L</div></div>
+              <div class="bg-stone-50 p-3 rounded-xl border"><div class="text-xs text-stone-500">Difference</div><div class="font-bold ${acc.isLeak ? 'text-red-600' : 'text-amber-700'}">${acc.loss.toLocaleString()} L (${acc.pct}%)</div></div>
+            </div>
+            <div class="mt-4 p-3 rounded-xl text-sm ${acc.isLeak ? 'bg-red-100 text-red-900' : 'bg-emerald-50 text-emerald-900'}">
+              <b>${acc.isLeak ? 'LEAKAGE ALERT:' : 'HEALTHY FLOW:'}</b> ${acc.isLeak ? 'Over 8% difference detected! Inspect mainline joints, valves, and drip filters.' : 'Water delivery efficiency is healthy from solar pump to crop roots.'}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-lg text-[#1B4332]">AI Smart Irrigation Advisor</h3>
+              <span class="text-xs bg-stone-100 px-2.5 py-1 rounded-full">Sample Weather: 33°C, 0mm rain</span>
+            </div>
+            <div class="mt-3 p-3.5 rounded-xl border ${advice.needed ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'}">
+              <div class="font-bold text-[#1B4332]">${advice.needed ? 'Recommended: ' + advice.liters.toLocaleString() + ' Liters' : 'No Irrigation Needed Right Now'}</div>
+              <div class="text-sm text-stone-700 mt-1">Suggested Time: ${advice.window}</div>
+            </div>
+            <p class="text-sm text-stone-700 mt-3"><b>Why:</b> ${advice.reason}</p>
+            <button onclick="exportCsv('sarvodaya-farmer-report.csv', [['Farmer','${f.name}'],['Crop','${f.crop}'],['Pumped(L)','${s.pumpedToday}'],['Delivered(L)','${s.deliveredToday}'],['Baseline(L)','${baseline}'],['Conserved(L)','${conserved}']])" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-[#1B4332] text-white cursor-pointer">⬇ Export Conservation CSV Report</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="font-bold text-lg text-[#1B4332]">Irrigation Pump Control</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Simulated Prototype — No Real Pump</span>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button onclick="togglePumpMode('AUTO')" class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${s.pumpMode==='AUTO'?'bg-[#1B4332] text-white':'bg-stone-100'}">Auto Mode</button>
+              <button onclick="togglePumpMode('MANUAL')" class="px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${s.pumpMode==='MANUAL'?'bg-[#1B4332] text-white':'bg-stone-100'}">Manual Mode</button>
+              <button onclick="togglePumpPower()" ${s.pumpMode==='AUTO'?'disabled':''} class="ml-auto px-4 py-2 rounded-xl text-sm font-bold text-white cursor-pointer disabled:opacity-50 ${s.pumpRunning?'bg-red-600':'bg-emerald-600'}">${s.pumpRunning ? 'Turn Pump OFF' : 'Turn Pump ON'}</button>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-sm"><span>Soil Moisture Threshold</span><b>${s.threshold}%</b></div>
+              <input type="range" min="25" max="60" value="${s.threshold}" onchange="updateThreshold(this.value)" class="w-full mt-2 accent-[#2D6A4F]" />
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex flex-col">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-lg text-[#1B4332]">AI Farmer Assistant (Demo)</h3>
+              <div class="flex gap-1">
+                ${[['en','EN'],['mr','मराठी'],['hi','हिंदी']].map(([c,lbl]) => `<button onclick="state.lang='${c}';render()" class="px-2 py-1 text-xs rounded-lg font-semibold cursor-pointer ${state.lang===c?'bg-[#1B4332] text-white':'bg-stone-100'}">${lbl}</button>`).join('')}
+              </div>
+            </div>
+            <div class="mt-3 bg-stone-50 rounded-xl p-3 space-y-2 max-h-40 overflow-y-auto border text-sm">
+              ${state.chat.map(m => `<div class="p-2 rounded-lg max-w-[90%] ${m.sender==='user'?'ml-auto bg-[#1B4332] text-white':'bg-white border'}">${m.text}</div>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button onclick="askAssistant('Explain soil moisture')" class="text-xs bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">Soil moisture?</button>
+              <button onclick="askAssistant('Explain leak alert')" class="text-xs bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">Leak alert?</button>
+              <button onclick="askAssistant('Solar status')" class="text-xs bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full cursor-pointer">Solar power?</button>
+            </div>
+            <div class="flex gap-2 mt-2">
+              <input id="chat-input" placeholder="Ask a question..." class="flex-1 border rounded-xl px-3 py-1.5 text-sm" />
+              <button onclick="askAssistant()" class="px-4 py-1.5 rounded-xl bg-[#2D6A4F] text-white text-sm font-medium cursor-pointer">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+          <h3 class="font-bold text-lg text-[#1B4332] mb-3">Community Water Sharing (Sample Data)</h3>
+          <form onsubmit="addCommunityRequest(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+            <input id="req-liters" type="number" value="5000" class="border rounded-lg px-3 py-2 text-sm" placeholder="Liters needed" />
+            <input id="req-window" value="Tomorrow 07:00 AM" class="border rounded-lg px-3 py-2 text-sm" placeholder="Time window" />
+            <button type="submit" class="bg-[#1B4332] text-white rounded-lg py-2 text-sm font-semibold cursor-pointer">Request Water Share</button>
+          </form>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${state.sharing.map(p => `<div class="p-3 rounded-xl bg-stone-50 border flex justify-between items-center text-sm"><div><b>${p.label}</b><div class="text-xs text-stone-500">${p.source} • ${p.window}</div></div><div class="text-right"><div class="font-bold text-emerald-700">${p.liters.toLocaleString()} L</div><span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100">${p.status}</span></div></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOfficial() {
+      const list = state.selectedTaluka === 'ALL' ? state.areas : state.areas.filter(a => a.taluka === state.selectedTaluka);
+      const farms = list.reduce((s, a) => s + a.farms, 0);
+      const used = list.reduce((s, a) => s + a.usedKL, 0);
+      const conserved = list.reduce((s, a) => s + a.conservedKL, 0);
+      const solar = Math.round(list.reduce((s, a) => s + a.solarPct, 0) / list.length);
+
+      return `
+        <div class="bg-white rounded-2xl border p-5 shadow-sm flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase text-emerald-700">Farmer → Village → Taluka → District → Government</div>
+            <h2 class="text-2xl font-bold text-[#1B4332]">Nagpur District Authority Portal (Prototype)</h2>
+          </div>
+          <div class="flex gap-2">
+            <select onchange="state.selectedTaluka=this.value;render()" class="border rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="ALL" ${state.selectedTaluka==='ALL'?'selected':''}>All Nagpur Talukas</option>
+              ${state.areas.map(a => `<option value="${a.taluka}" ${state.selectedTaluka===a.taluka?'selected':''}>${a.taluka} Taluka</option>`).join('')}
+            </select>
+            <button onclick="exportCsv('sarvodaya-govt-nagpur.csv', [['Taluka','Village','Used(KL)','Conserved(KL)','Risk'], ...state.areas.map(a=>[a.taluka,a.village,a.usedKL,a.conservedKL,a.risk])])" class="px-4 py-2 rounded-xl bg-[#1B4332] text-white text-sm font-medium cursor-pointer">⬇ Export CSV</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-stone-500 uppercase">Registered Farms</div><div class="text-2xl font-bold text-[#1B4332] mt-1">${farms}</div></div>
+          <div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-stone-500 uppercase">Reported Usage</div><div class="text-2xl font-bold text-[#1B4332] mt-1">${used.toLocaleString()} KL</div></div>
+          <div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-stone-500 uppercase">Est. Conserved</div><div class="text-2xl font-bold text-emerald-700 mt-1">${conserved.toLocaleString()} KL</div></div>
+          <div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-stone-500 uppercase">Solar Coverage</div><div class="text-2xl font-bold text-[#D99B26] mt-1">${solar}%</div></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-lg text-[#1B4332]">Area-Wise Water Shortage Risk Prediction</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Prototype Estimates</span>
+          </div>
+          <div class="space-y-2.5">
+            ${list.map(a => `
+              <div class="p-3 rounded-xl bg-stone-50 border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div><b class="text-[#1B4332]">${a.village} (${a.taluka})</b> — Demand: ${a.demandKL} KL | Available: ${a.availKL} KL<div class="text-xs text-stone-600">${a.action}</div></div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full self-start ${a.risk==='HIGH'?'bg-red-100 text-red-800':a.risk==='MODERATE'?'bg-amber-100 text-amber-800':'bg-emerald-100 text-emerald-800'}">${a.risk} RISK</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border shadow-sm">
+          <h3 class="font-bold text-lg text-[#1B4332] mb-3">Flagged Leakage & Abnormal Usage Monitoring</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-stone-100 text-xs uppercase"><tr><th class="p-2.5">Area</th><th class="p-2.5">Farm Code</th><th class="p-2.5">Pumped → Delivered</th><th class="p-2.5">Loss</th><th class="p-2.5">Status</th></tr></thead>
+              <tbody class="divide-y">
+                ${state.incidents.map((inc, idx) => `<tr><td class="p-2.5 font-medium">${inc.area}</td><td class="p-2.5">${inc.farmCode}</td><td class="p-2.5">${inc.pumped.toLocaleString()} L → ${inc.delivered.toLocaleString()} L</td><td class="p-2.5 text-red-600 font-bold">-${inc.diff}%</td><td class="p-2.5"><button onclick="cycleIncident(${idx})" class="px-2.5 py-1 rounded-full bg-stone-200 text-xs font-semibold cursor-pointer">${inc.status} (Click)</button></td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] text-white rounded-2xl p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row justify-between gap-2">
+            <div>
+              <div class="text-xs uppercase font-bold text-[#FDE68A]">Site → Ward → Municipal Corporation → City</div>
+              <h3 class="text-xl font-bold mt-1">Proposed Nagpur Municipal Corporation (NMC) Concept</h3>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-white/15 self-start">Concept Demo Only — Not Officially Connected</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+            ${state.nmcSites.map(s => `<div class="bg-white/10 rounded-xl p-4 border border-white/15"><div class="text-xs text-emerald-200">${s.ward}</div><div class="font-bold mt-0.5">${s.name}</div><div class="text-xs text-white/80">${s.type}</div><div class="mt-2 pt-2 border-t border-white/15 text-xs flex justify-between"><span>Used: ${s.used.toLocaleString()} L</span><span class="text-[#FDE68A] font-semibold">Saved: ${s.saved.toLocaleString()} L</span></div></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPublic() {
+      const totalConserved = state.areas.reduce((s, a) => s + a.conservedKL, 0);
+      const totalFarms = state.areas.reduce((s, a) => s + a.farms, 0);
+      const avgSolar = Math.round(state.areas.reduce((s, a) => s + a.solarPct, 0) / state.areas.length);
+
+      return `
+        <div class="bg-white rounded-2xl border p-5 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase text-emerald-700">Public Water Transparency Dashboard (Demo)</div>
+            <h2 class="text-2xl font-bold text-[#1B4332]">Nagpur Region Community Water Progress</h2>
+          </div>
+          <div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-2 rounded-xl">🔒 Privacy Protected: Farmer names, contacts & exact farm locations are hidden.</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-stone-500 uppercase font-semibold">Community Water Conserved</div><div class="text-3xl font-bold text-emerald-700 mt-1">${totalConserved.toLocaleString()} KL</div><div class="text-xs text-stone-500 mt-1">Across ${totalFarms} anonymized farms</div></div>
+          <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-stone-500 uppercase font-semibold">Solar Irrigation Adoption</div><div class="text-3xl font-bold text-[#1B4332] mt-1">${avgSolar}%</div><div class="text-xs text-stone-500 mt-1">Clean solar pumping coverage</div></div>
+          <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-stone-500 uppercase font-semibold">Active Village Clusters</div><div class="text-3xl font-bold text-[#1B4332] mt-1">${state.areas.length} Clusters</div><div class="text-xs text-stone-500 mt-1">Nagpur District Pilot</div></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border shadow-sm">
+          <h3 class="font-bold text-lg text-[#1B4332] mb-4">Cluster Water Usage vs. Conservation Progress</h3>
+          <div class="space-y-4">
+            ${state.areas.map(a => `
+              <div>
+                <div class="flex justify-between text-sm mb-1"><b>${a.taluka} Cluster</b><span>Used: ${a.usedKL} KL • <b class="text-emerald-700">Conserved: ${a.conservedKL} KL</b></span></div>
+                <div class="w-full bg-stone-200 h-3 rounded-full overflow-hidden flex">
+                  <div class="bg-[#2D6A4F] h-3" style="width:${Math.min(100, Math.round(a.usedKL/15))}%"></div>
+                  <div class="bg-[#D99B26] h-3" style="width:${Math.min(40, Math.round(a.conservedKL/15))}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById('app-content');
+      if (state.role === 'farmer') container.innerHTML = renderFarmer();
+      else if (state.role === 'official') container.innerHTML = renderOfficial();
+      else container.innerHTML = renderPublic();
+    }
+
+    render();
+  </script>
+</body>
+</html>
